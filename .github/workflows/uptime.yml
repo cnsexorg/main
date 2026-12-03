@@ -1,0 +1,30 @@
+name: Uptime
+
+on:
+  schedule:
+    - cron: "17 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe public sites
+        shell: bash
+        run: |
+          set -euo pipefail
+          for url in \
+            https://cnsex.org/ \
+            https://love.cnsex.org/ \
+            https://vows.cnsex.org/ \
+            https://parting.cnsex.org/ \
+            https://memory.cnsex.org/ \
+            https://images.cnsex.org/
+          do
+            code=$(curl -L -A "ShanYouMu-Uptime/1.0" --max-time 20 -sS -o /dev/null -w '%{http_code}' "$url")
+            echo "$url $code"
+            test "$code" = "200"
+          done
